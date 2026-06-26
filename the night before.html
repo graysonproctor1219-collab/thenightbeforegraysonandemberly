@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Night Before — Grayson &amp; Emberly</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Pinyon+Script&family=Inter:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #e8e4dc;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 16px;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    min-height: 800px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── ENVELOPE ── */
+  .envelope-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    cursor: pointer;
+    user-select: none;
+    perspective: 2000px;
+    transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+  }
+
+  .envelope-wrap.dismissed {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.97);
+    pointer-events: none;
+  }
+
+  .envelope-svg-wrap {
+    width: 100%;
+  }
+
+  /* Top flap — rotates open */
+  .env-flap {
+    transform-origin: top center;
+    transform-box: fill-box;
+    transition: transform 1s cubic-bezier(.6,0,.3,1);
+    transform-style: preserve-3d;
+  }
+  .envelope-wrap.open .env-flap {
+    transform: rotateX(180deg);
+  }
+
+  /* Wax seal on top of envelope */
+  .seal-wrap {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    transition: transform 0.65s cubic-bezier(.6,0,.3,1), opacity 0.4s ease 0.1s;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .envelope-wrap.open .seal-wrap {
+    transform: translate(-50%, -50%) translateY(-120px) scale(0.5);
+    opacity: 0;
+  }
+
+  /* Letter peek rising from envelope */
+  .letter-peek {
+    position: absolute;
+    top: 8px;
+    left: 9%;
+    width: 82%;
+    height: 0;
+    background: linear-gradient(to bottom, #f0ead8, #ece5d0);
+    border: 1px solid rgba(180,168,140,0.5);
+    border-bottom: none;
+    z-index: 1;
+    transition: height 0.6s cubic-bezier(.2,.8,.2,1) 0.6s;
+  }
+  .envelope-wrap.open .letter-peek {
+    height: 70px;
+  }
+
+  .envelope-hint {
+    text-align: center;
+    margin-top: 20px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: #7a7570;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── INVITATION CARD ── */
+  .card {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    width: 100%;
+    max-width: 460px;
+    background: #f6f1e6;
+    padding: 52px 48px 48px;
+    text-align: left;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+    opacity: 0;
+    transform: translate(-50%, 50px) scale(0.93);
+    pointer-events: none;
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.8,.2,1);
+    z-index: 5;
+  }
+  .card.revealed {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
+  }
+
+  .headline {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 52px;
+    line-height: 0.92;
+    color: #161616;
+    margin-bottom: 36px;
+    transform: scaleX(0.92);
+    transform-origin: left;
+  }
+
+  .info-block { }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #7a7570;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .event-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: #161616;
+    line-height: 1.15;
+    margin-bottom: 22px;
+  }
+
+  .celebrating-label {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #7a7570;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .celebrating-names {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: #161616;
+    margin-bottom: 22px;
+  }
+
+  .meta-row {
+    font-size: 13px;
+    color: #161616;
+    line-height: 1.6;
+    margin-bottom: 2px;
+  }
+  .meta-row.sub { color: #7a7570; }
+
+  .full-divider {
+    width: 100%;
+    height: 1px;
+    background: #c9c2b2;
+    margin: 30px 0 26px;
+  }
+
+  form { text-align: left; }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: #7a7570;
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #7a7570;
+    margin: 14px 0 6px;
+  }
+
+  input[type="text"], input[type="number"], textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #c9c2b2;
+    padding: 8px 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #161616;
+    background: transparent;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #161616; }
+
+  .radio-group { display: flex; gap: 18px; margin-top: 6px; }
+  .radio-option { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+  textarea {
+    resize: vertical;
+    min-height: 54px;
+    border: 1px solid #c9c2b2;
+    padding: 8px 10px;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 26px;
+    padding: 13px;
+    background: #161616;
+    color: #f6f1e6;
+    border: none;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: #3a3a3a; }
+  button:disabled { background: #9c988e; cursor: default; }
+
+  .confirmation { text-align: center; padding: 10px 0 0; }
+  .confirmation .check { font-size: 28px; color: #161616; margin-bottom: 12px; }
+  .confirmation p { font-size: 14px; color: #7a7570; line-height: 1.6; }
+
+  .error-msg { color: #b13a2b; font-size: 12px; margin-top: 10px; display: none; }
+  .hidden { display: none; }
+
+  @media (max-width: 480px) {
+    .card { padding: 40px 26px 36px; }
+    .headline { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ENVELOPE -->
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="letter-peek"></div>
+
+    <div class="envelope-svg-wrap">
+      <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" width="100%">
+        <defs>
+          <!-- Paper texture filter -->
+          <filter id="paper" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"></feTurbulence>
+            <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"></feColorMatrix>
+            <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blend"></feBlend>
+            <feComposite in="blend" in2="SourceGraphic" operator="in"></feComposite>
+          </filter>
+
+          <!-- Flap back (ivory) gradient -->
+          <linearGradient id="flapBack" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#f2ead6"></stop>
+            <stop offset="100%" stop-color="#e8dfc8"></stop>
+          </linearGradient>
+
+          <!-- Left panel gradient (slightly lighter) -->
+          <linearGradient id="leftGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#1c1c1c"></stop>
+            <stop offset="100%" stop-color="#111111"></stop>
+          </linearGradient>
+
+          <!-- Right panel gradient -->
+          <linearGradient id="rightGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#111111"></stop>
+            <stop offset="100%" stop-color="#1c1c1c"></stop>
+          </linearGradient>
+
+          <!-- Bottom panel -->
+          <linearGradient id="bottomGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#0d0d0d"></stop>
+            <stop offset="100%" stop-color="#1a1a1a"></stop>
+          </linearGradient>
+
+          <!-- Top flap (outside) -->
+          <linearGradient id="flapFront" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#1a1a1a"></stop>
+            <stop offset="100%" stop-color="#0e0e0e"></stop>
+          </linearGradient>
+
+          <!-- Wax seal radial -->
+          <radialGradient id="waxBase" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fff0a0"></stop>
+            <stop offset="30%" stop-color="#d4a843"></stop>
+            <stop offset="70%" stop-color="#b8861f"></stop>
+            <stop offset="100%" stop-color="#8a5e0a"></stop>
+          </radialGradient>
+
+          <radialGradient id="waxSheen" cx="35%" cy="28%" r="55%">
+            <stop offset="0%" stop-color="rgba(255,240,160,0.85)"></stop>
+            <stop offset="60%" stop-color="rgba(255,255,255,0)"></stop>
+          </radialGradient>
+
+          <filter id="emboss" x="-5%" y="-5%" width="110%" height="110%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="blur"></feGaussianBlur>
+            <feOffset dx="1" dy="1.5" result="offset"></feOffset>
+            <feComposite in="SourceGraphic" in2="offset" operator="over"></feComposite>
+          </filter>
+
+          <filter id="letterEmboss">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="blur"></feGaussianBlur>
+            <feOffset dx="1" dy="1.5" in="blur" result="shadow"></feOffset>
+            <feOffset dx="-0.5" dy="-1" in="blur" result="highlight"></feOffset>
+            <feFlood flood-color="rgba(255,255,255,0.85)" result="white"></feFlood>
+            <feFlood flood-color="rgba(150,130,90,0.55)" result="dark"></feFlood>
+            <feComposite in="white" in2="highlight" operator="in" result="hi"></feComposite>
+            <feComposite in="dark" in2="shadow" operator="in" result="sh"></feComposite>
+            <feMerge>
+              <feMergeNode in="sh"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+              <feMergeNode in="hi"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Base rectangle -->
+        <rect x="0" y="0" width="520" height="360" rx="4" ry="4" fill="#f0ebe0" filter="url(#paper)"></rect>
+
+        <!-- Left side flap -->
+        <polygon points="0,0 0,360 260,180" fill="#e8e1ce" opacity="0.9"></polygon>
+        <!-- crease line left -->
+        <line x1="0" y1="0" x2="260" y2="180" stroke="rgba(0,0,0,0.08)" stroke-width="1"></line>
+        <line x1="0" y1="360" x2="260" y2="180" stroke="rgba(0,0,0,0.08)" stroke-width="1"></line>
+
+        <!-- Right side flap -->
+        <polygon points="520,0 520,360 260,180" fill="#e8e1ce" opacity="0.9"></polygon>
+        <!-- crease line right -->
+        <line x1="520" y1="0" x2="260" y2="180" stroke="rgba(0,0,0,0.08)" stroke-width="1"></line>
+        <line x1="520" y1="360" x2="260" y2="180" stroke="rgba(0,0,0,0.08)" stroke-width="1"></line>
+
+        <!-- Bottom flap -->
+        <polygon points="0,360 520,360 260,180" fill="#ded7c2"></polygon>
+        <line x1="0" y1="360" x2="260" y2="180" stroke="rgba(0,0,0,0.07)" stroke-width="1"></line>
+        <line x1="520" y1="360" x2="260" y2="180" stroke="rgba(0,0,0,0.07)" stroke-width="1"></line>
+
+        <!-- Top flap (animates open) -->
+        <g class="env-flap" id="envFlap">
+          <polygon points="0,0 520,0 260,195" fill="#ece5d0"></polygon>
+          <line x1="0" y1="0" x2="520" y2="0" stroke="rgba(0,0,0,0.08)" stroke-width="1.5"></line>
+          <line x1="0" y1="0" x2="260" y2="195" stroke="rgba(0,0,0,0.06)" stroke-width="1"></line>
+          <line x1="520" y1="0" x2="260" y2="195" stroke="rgba(0,0,0,0.06)" stroke-width="1"></line>
+        </g>
+
+        <!-- WAX SEAL (drawn in SVG for full control) -->
+        <g id="sealGroup" transform="translate(260,195)">
+          <!-- Outer bumpy edge of wax -->
+          <circle cx="0" cy="0" r="40" fill="url(#waxBase)" filter="url(#emboss)"></circle>
+          <!-- Sheen overlay -->
+          <circle cx="0" cy="0" r="40" fill="url(#waxSheen)"></circle>
+          <!-- Embossed inner ring -->
+          <circle cx="0" cy="0" r="34" fill="none" stroke="rgba(100,60,0,0.35)" stroke-width="1.5"></circle>
+          <circle cx="0" cy="0" r="32" fill="none" stroke="rgba(255,220,100,0.5)" stroke-width="0.8"></circle>
+          <!-- "G" -->
+          <text x="-21" y="10" font-family="'Pinyon Script', cursive" font-size="30" fill="#5a3300" filter="url(#letterEmboss)" text-anchor="middle">G</text>
+          <!-- "&" small -->
+          <text x="-4" y="6" font-family="'Playfair Display', serif" font-size="9" fill="#5a3300" text-anchor="middle" filter="url(#letterEmboss)">&amp;</text>
+          <!-- "E" -->
+          <text x="13" y="10" font-family="'Pinyon Script', cursive" font-size="30" fill="#5a3300" filter="url(#letterEmboss)" text-anchor="middle">E</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="envelope-hint">Tap to open</div>
+  </div>
+
+  <!-- INVITATION CARD -->
+  <div class="card" id="card">
+    <div class="headline">The Night<br>Before</div>
+
+    <div class="info-block">
+      <div class="eyebrow">You're invited to a</div>
+      <div class="event-name">Rehearsal<br>Dinner</div>
+
+      <div class="celebrating-label">Celebrating</div>
+      <div class="celebrating-names">Grayson &amp; Emberly</div>
+
+      <div class="meta-row">Thursday, July 23, 2026 at 6:00 PM</div>
+      <div class="meta-row">Silo Event Center</div>
+      <div class="meta-row sub">110 John Rivers Rd, Hopkinsville, KY 42240</div>
+      <div class="meta-row sub" style="margin-top:8px;">Dressy Casual</div>
+      <div class="meta-row sub" style="margin-top:4px;">Hosted by Chris and Jill Proctor</div>
+    </div>
+
+    <div class="full-divider"></div>
+
+    <div id="rsvp-form-wrap">
+      <div class="form-title">Kindly RSVP</div>
+      <form id="rsvpForm">
+        <label>Full name</label>
+        <input type="text" id="guestName" required="">
+
+        <label>Will you attend?</label>
+        <div class="radio-group">
+          <label class="radio-option" style="text-transform:none;letter-spacing:0;font-size:13px;margin:0;">
+            <input type="radio" name="attending" value="yes" checked="checked" style="width:auto;"> Joyfully accepts
+          </label>
+          <label class="radio-option" style="text-transform:none;letter-spacing:0;font-size:13px;margin:0;">
+            <input type="radio" name="attending" value="no" style="width:auto;"> Regretfully declines
+          </label>
+        </div>
+
+        <label>Number of guests (including you)</label>
+        <input type="number" id="guestCount" min="1" max="10" value="1">
+
+        <label>Note for the couple (optional)</label>
+        <textarea id="guestNote" placeholder="Dietary restrictions, well wishes, etc."></textarea>
+
+        <button type="submit" id="submitBtn">Send RSVP</button>
+        <div class="error-msg" id="errorMsg">Something went wrong. Please try again.</div>
+      </form>
+    </div>
+
+    <div id="confirmation" class="confirmation hidden">
+      <div class="check">✓</div>
+      <p id="confirmationText"></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const card = document.getElementById('card');
+  const envFlap = document.getElementById('envFlap');
+
+  envelopeWrap.addEventListener('click', function () {
+    if (envelopeWrap.classList.contains('open')) return;
+    envelopeWrap.classList.add('open');
+
+    // Animate SVG flap open via transform
+    envFlap.style.transformOrigin = '260px 0px';
+    envFlap.style.transformBox = 'fill-box';
+    envFlap.style.transition = 'transform 1s cubic-bezier(.6,0,.3,1)';
+    envFlap.style.transform = 'rotateX(180deg) scaleY(-1) translateY(-195px)';
+
+    // Hide seal
+    const sealGroup = document.getElementById('sealGroup');
+    sealGroup.style.transition = 'opacity 0.4s ease 0.1s, transform 0.65s cubic-bezier(.6,0,.3,1)';
+    sealGroup.style.opacity = '0';
+    sealGroup.style.transform = 'translate(260px,-150px) scale(0.5)';
+
+    setTimeout(() => card.classList.add('revealed'), 720);
+    setTimeout(() => envelopeWrap.classList.add('dismissed'), 950);
+  });
+
+  const form = document.getElementById('rsvpForm');
+  const wrap = document.getElementById('rsvp-form-wrap');
+  const confirmation = document.getElementById('confirmation');
+  const confirmationText = document.getElementById('confirmationText');
+  const errorMsg = document.getElementById('errorMsg');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    errorMsg.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    const name = document.getElementById('guestName').value.trim();
+    const attending = form.querySelector('input[name="attending"]:checked').value;
+    const guestCount = document.getElementById('guestCount').value;
+    const note = document.getElementById('guestNote').value.trim();
+
+    const key = 'rsvp:' + name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now();
+
+    try {
+      const result = await window.storage.set(key, JSON.stringify({ name, attending, guestCount, note, submittedAt: new Date().toISOString() }), true);
+      if (!result) throw new Error('fail');
+      wrap.classList.add('hidden');
+      confirmation.classList.remove('hidden');
+      confirmationText.textContent = attending === 'yes'
+        ? `Thank you, ${name}! We can't wait to celebrate with you on July 23rd.`
+        : `Thank you for letting us know, ${name}. You'll be missed!`;
+    } catch (err) {
+      errorMsg.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send RSVP';
+    }
+  });
+</script>
+
+
+</body></html>
